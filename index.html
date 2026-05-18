@@ -1,0 +1,1607 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>التربية الميدانية — بنك الأسئلة</title>
+
+  <!-- ① Flasha system stylesheet — FIRST -->
+  <link rel="stylesheet"
+        href="https://cdn.jsdelivr.net/gh/Flasha-0/flasha-design-system@main/flasha-styles.css">
+
+  <style>
+    /* ═══════════════════════════════════════════
+       TOKEN OVERRIDES — Flasha palette extension
+       ═══════════════════════════════════════════ */
+    :root {
+      --fl-accent-a: #a855f7;
+      --fl-accent-b: #ec4899;
+      --fl-accent-c: #06b6d4;
+      --fl-bg:       #05050f;
+
+      --site-correct:  #10b981;
+      --site-wrong:    #ef4444;
+      --site-neutral:  rgba(255,255,255,.06);
+      --site-surface:  rgba(255,255,255,.04);
+      --site-border:   rgba(255,255,255,.09);
+      --site-text:     #f0eeff;
+      --site-muted:    rgba(240,238,255,.55);
+      --site-radius:   14px;
+      --site-font:     -apple-system, "Segoe UI", "Tajawal", sans-serif;
+    }
+
+    /* Light Theme Overrides */
+    body.light-mode {
+      --fl-bg:         #f8fafc;
+      --site-surface:  rgba(255,255,255,.9);
+      --site-border:   rgba(0,0,0,.15);
+      --site-text:     #0f172a;
+      --site-muted:    #475569;
+      --site-neutral:  rgba(0,0,0,.06);
+    }
+    body.light-mode .site-input,
+    body.light-mode .site-btn--secondary,
+    body.light-mode .site-score-card,
+    body.light-mode .site-section-header .site-count,
+    body.light-mode .site-opt,
+    body.light-mode .site-essay-answer {
+      background: rgba(0,0,0,.04) !important;
+    }
+    body.light-mode .site-btn--secondary:hover,
+    body.light-mode .site-opt:hover:not(.disabled) {
+      background: rgba(0,0,0,.08) !important;
+      border-color: rgba(0,0,0,.2) !important;
+    }
+    body.light-mode .site-timer-track,
+    body.light-mode .site-score-bar-wrap {
+      background: rgba(0,0,0,.1) !important;
+    }
+    body.light-mode .site-q-card.answered {
+      border-color: rgba(0,0,0,.2) !important;
+    }
+
+    /* ═══════════════════════════════════════════
+       RESET & BASE
+       ═══════════════════════════════════════════ */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: var(--site-font);
+      background: var(--fl-bg);
+      color: var(--site-text);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* ═══════════════════════════════════════════
+       LAYOUT
+       ═══════════════════════════════════════════ */
+    #app-wrapper {
+      max-width: 900px;
+      margin: 0 auto;
+      padding: 2rem 1.25rem 6rem;
+    }
+
+    /* Override FAB z-index to be above everything */
+    #fl-fab-root {
+      z-index: 99999 !important;
+      pointer-events: none !important;
+    }
+    #fl-fab-root > * {
+      pointer-events: auto;
+    }
+
+    /* ═══════════════════════════════════════════
+       HEADER
+       ═══════════════════════════════════════════ */
+    #app-header {
+      text-align: center;
+      padding: 2.5rem 0 2rem;
+      position: relative;
+    }
+
+    #app-header::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 50%; transform: translateX(-50%);
+      width: 320px; height: 320px;
+      background: radial-gradient(ellipse at center,
+        rgba(168,85,247,.18) 0%,
+        rgba(6,182,212,.08) 50%,
+        transparent 70%);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .site-course-tag {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      gap: .45rem;
+      font-size: .72rem;
+      font-weight: 600;
+      letter-spacing: .12em;
+      text-transform: uppercase;
+      color: var(--fl-accent-c);
+      background: rgba(6,182,212,.1);
+      border: 1px solid rgba(6,182,212,.25);
+      border-radius: 100px;
+      padding: .35rem .9rem;
+      margin-bottom: 1rem;
+    }
+
+    .site-title {
+      position: relative;
+      font-size: clamp(1.6rem, 5vw, 2.4rem);
+      font-weight: 800;
+      background: linear-gradient(135deg, var(--site-text) 0%, var(--fl-accent-a) 50%, var(--fl-accent-b) 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      line-height: 1.25;
+      margin-bottom: .75rem;
+    }
+
+    .site-subtitle {
+      position: relative;
+      color: var(--site-muted);
+      font-size: .95rem;
+    }
+
+    /* ═══════════════════════════════════════════
+       CONTROL BAR
+       ═══════════════════════════════════════════ */
+    #app-controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: .75rem;
+      align-items: center;
+      justify-content: center;
+      background: var(--site-surface);
+      border: 1px solid var(--site-border);
+      border-radius: var(--site-radius);
+      padding: 1rem 1.25rem;
+      margin-bottom: 1.75rem;
+      backdrop-filter: blur(12px);
+    }
+
+    .site-ctrl-group {
+      display: flex;
+      align-items: center;
+      gap: .6rem;
+      font-size: .88rem;
+      color: var(--site-muted);
+    }
+
+    .site-ctrl-group label { white-space: nowrap; }
+
+    .site-input {
+      width: 70px;
+      background: rgba(255,255,255,.06);
+      border: 1px solid var(--site-border);
+      border-radius: 8px;
+      color: var(--site-text);
+      font-size: .9rem;
+      padding: .4rem .6rem;
+      text-align: center;
+      outline: none;
+      transition: border-color .2s;
+    }
+    .site-input:focus { border-color: var(--fl-accent-a); }
+
+    /* ═══════════════════════════════════════════
+       BUTTONS
+       ═══════════════════════════════════════════ */
+    .site-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: .45rem;
+      border: none;
+      border-radius: 10px;
+      padding: .55rem 1.1rem;
+      font-size: .88rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: opacity .15s, transform .1s;
+      white-space: nowrap;
+    }
+    .site-btn:active { transform: scale(.97); }
+
+    .site-btn--primary {
+      background: linear-gradient(135deg, var(--fl-accent-a), var(--fl-accent-b));
+      color: #fff;
+    }
+    .site-btn--secondary {
+      background: rgba(255,255,255,.07);
+      border: 1px solid var(--site-border);
+      color: var(--site-text);
+    }
+    .site-btn--secondary:hover { background: rgba(255,255,255,.12); }
+    .site-btn--teal {
+      background: rgba(6,182,212,.15);
+      border: 1px solid rgba(6,182,212,.3);
+      color: var(--fl-accent-c);
+    }
+    .site-btn--teal:hover { background: rgba(6,182,212,.22); }
+    .site-btn--reset {
+      background: rgba(239,68,68,.1);
+      border: 1px solid rgba(239,68,68,.25);
+      color: #f87171;
+    }
+
+    /* ═══════════════════════════════════════════
+       TIMER
+       ═══════════════════════════════════════════ */
+    #app-timer-bar {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      background: var(--site-surface);
+      border: 1px solid var(--site-border);
+      border-radius: var(--site-radius);
+      padding: .85rem 1.25rem;
+      margin-bottom: 1.75rem;
+      backdrop-filter: blur(12px);
+    }
+    #app-timer-bar.active { display: flex; }
+
+    .site-timer-display {
+      font-size: 1.5rem;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      background: linear-gradient(90deg, var(--fl-accent-a), var(--fl-accent-c));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      min-width: 80px;
+      text-align: center;
+    }
+    .site-timer-display.warning {
+      background: linear-gradient(90deg, #ef4444, #f97316);
+      -webkit-background-clip: text;
+      background-clip: text;
+    }
+
+    .site-timer-track {
+      flex: 1;
+      height: 6px;
+      background: rgba(255,255,255,.08);
+      border-radius: 100px;
+      overflow: hidden;
+    }
+    .site-timer-fill {
+      height: 100%;
+      border-radius: 100px;
+      background: linear-gradient(90deg, var(--fl-accent-a), var(--fl-accent-c));
+      transition: width .9s linear, background .3s;
+    }
+    .site-timer-fill.warning {
+      background: linear-gradient(90deg, #ef4444, #f97316);
+    }
+
+    /* ═══════════════════════════════════════════
+       SCORE PANEL
+       ═══════════════════════════════════════════ */
+    #app-score {
+      display: none;
+      background: var(--site-surface);
+      border: 1px solid var(--site-border);
+      border-radius: var(--site-radius);
+      padding: 1.25rem;
+      margin-bottom: 1.75rem;
+      backdrop-filter: blur(12px);
+    }
+    #app-score.visible { display: block; }
+
+    .site-score-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+      gap: .75rem;
+      margin-bottom: 1rem;
+    }
+
+    .site-score-card {
+      text-align: center;
+      padding: .8rem;
+      border-radius: 10px;
+      background: rgba(255,255,255,.04);
+      border: 1px solid var(--site-border);
+    }
+    .site-score-card .val {
+      font-size: 1.8rem;
+      font-weight: 800;
+      line-height: 1;
+      margin-bottom: .25rem;
+    }
+    .site-score-card .lbl {
+      font-size: .75rem;
+      color: var(--site-muted);
+    }
+    .site-score-card.correct .val { color: var(--site-correct); }
+    .site-score-card.wrong .val   { color: var(--site-wrong); }
+    .site-score-card.pct .val     {
+      background: linear-gradient(135deg, var(--fl-accent-a), var(--fl-accent-b));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .site-score-bar-wrap {
+      height: 8px;
+      background: rgba(255,255,255,.08);
+      border-radius: 100px;
+      overflow: hidden;
+    }
+    .site-score-bar-fill {
+      height: 100%;
+      border-radius: 100px;
+      background: linear-gradient(90deg, var(--site-correct), var(--fl-accent-c));
+      transition: width .8s cubic-bezier(.4,0,.2,1);
+    }
+
+    /* ═══════════════════════════════════════════
+       SECTION HEADERS
+       ═══════════════════════════════════════════ */
+    .site-section-header {
+      display: flex;
+      align-items: center;
+      gap: .75rem;
+      margin: 2rem 0 1rem;
+    }
+    .site-section-header .site-section-icon {
+      width: 36px; height: 36px;
+      border-radius: 10px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1rem;
+      flex-shrink: 0;
+    }
+    .site-section-header h2 {
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: var(--site-text);
+    }
+    .site-section-header .site-count {
+      margin-right: auto;
+      font-size: .75rem;
+      color: var(--site-muted);
+      background: rgba(255,255,255,.06);
+      border: 1px solid var(--site-border);
+      border-radius: 100px;
+      padding: .2rem .65rem;
+    }
+
+    /* ═══════════════════════════════════════════
+       QUESTION CARDS
+       ═══════════════════════════════════════════ */
+    .site-q-card {
+      background: var(--site-surface);
+      border: 1px solid var(--site-border);
+      border-radius: var(--site-radius);
+      padding: 1.25rem;
+      margin-bottom: .85rem;
+      transition: border-color .2s, background .2s;
+      backdrop-filter: blur(10px);
+    }
+    .site-q-card.answered { border-color: rgba(255,255,255,.12); }
+
+    .site-q-num {
+      font-size: .72rem;
+      font-weight: 700;
+      letter-spacing: .1em;
+      text-transform: uppercase;
+      color: var(--fl-accent-a);
+      margin-bottom: .55rem;
+    }
+
+    .site-q-text {
+      font-size: .97rem;
+      line-height: 1.65;
+      color: var(--site-text);
+      margin-bottom: 1rem;
+    }
+
+    /* Options */
+    .site-options { display: flex; flex-direction: column; gap: .5rem; }
+
+    .site-opt {
+      display: flex;
+      align-items: flex-start;
+      gap: .7rem;
+      padding: .7rem .9rem;
+      border-radius: 10px;
+      border: 1px solid var(--site-border);
+      background: rgba(255,255,255,.03);
+      cursor: pointer;
+      transition: background .15s, border-color .15s, transform .1s;
+      text-align: right;
+      font-size: .9rem;
+      line-height: 1.5;
+      color: var(--site-text);
+    }
+    .site-opt:hover:not(.disabled) {
+      background: rgba(255,255,255,.07);
+      border-color: rgba(255,255,255,.18);
+      transform: translateY(-1px);
+    }
+    .site-opt.disabled { cursor: default; }
+
+    .site-opt-bullet {
+      width: 22px; height: 22px;
+      border-radius: 50%;
+      border: 2px solid var(--site-border);
+      display: flex; align-items: center; justify-content: center;
+      font-size: .7rem;
+      font-weight: 700;
+      flex-shrink: 0;
+      margin-top: .1rem;
+      transition: background .15s, border-color .15s;
+    }
+
+    .site-opt.correct {
+      background: rgba(16,185,129,.12);
+      border-color: rgba(16,185,129,.4);
+    }
+    .site-opt.correct .site-opt-bullet {
+      background: var(--site-correct);
+      border-color: var(--site-correct);
+      color: #fff;
+    }
+    .site-opt.wrong {
+      background: rgba(239,68,68,.10);
+      border-color: rgba(239,68,68,.35);
+    }
+    .site-opt.wrong .site-opt-bullet {
+      background: var(--site-wrong);
+      border-color: var(--site-wrong);
+      color: #fff;
+    }
+    .site-opt.show-correct {
+      background: rgba(16,185,129,.07);
+      border-color: rgba(16,185,129,.25);
+    }
+
+    /* Explanation */
+    .site-explanation {
+      display: none;
+      margin-top: .85rem;
+      border-radius: 10px;
+      overflow: hidden;
+    }
+    .site-explanation.visible { display: block; }
+
+    .site-expl-item {
+      padding: .65rem .9rem;
+      font-size: .83rem;
+      line-height: 1.6;
+      border-right: 3px solid transparent;
+    }
+    .site-expl-item.expl-correct {
+      background: rgba(16,185,129,.08);
+      border-right-color: var(--site-correct);
+      color: #6ee7b7;
+    }
+    .site-expl-item.expl-wrong {
+      background: rgba(239,68,68,.07);
+      border-right-color: var(--site-wrong);
+      color: #fca5a5;
+    }
+
+    /* True/False badge */
+    .site-tf-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: .35rem;
+      font-size: .72rem;
+      font-weight: 700;
+      letter-spacing: .05em;
+      padding: .25rem .65rem;
+      border-radius: 100px;
+      margin-bottom: .75rem;
+    }
+    .site-tf-badge.correct-tf {
+      background: rgba(16,185,129,.15);
+      color: var(--site-correct);
+      border: 1px solid rgba(16,185,129,.3);
+    }
+    .site-tf-badge.wrong-tf {
+      background: rgba(239,68,68,.12);
+      color: var(--site-wrong);
+      border: 1px solid rgba(239,68,68,.25);
+    }
+
+    /* Essay cards */
+    .site-essay-card {
+      background: var(--site-surface);
+      border: 1px solid var(--site-border);
+      border-radius: var(--site-radius);
+      margin-bottom: .85rem;
+      overflow: hidden;
+      backdrop-filter: blur(10px);
+    }
+
+    .site-essay-q {
+      padding: 1rem 1.25rem;
+      font-size: .97rem;
+      line-height: 1.65;
+      font-weight: 600;
+      color: var(--site-text);
+      display: flex;
+      align-items: flex-start;
+      gap: .7rem;
+    }
+
+    .site-essay-num {
+      font-size: .72rem;
+      font-weight: 700;
+      letter-spacing: .1em;
+      color: var(--fl-accent-b);
+      white-space: nowrap;
+      margin-top: .15rem;
+    }
+
+    .site-essay-toggle {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: .75rem;
+      padding: .7rem 1.25rem;
+      background: rgba(236,72,153,.07);
+      border: none;
+      border-top: 1px solid var(--site-border);
+      cursor: pointer;
+      color: var(--fl-accent-b);
+      font-size: .82rem;
+      font-weight: 600;
+      transition: background .15s;
+      text-align: right;
+    }
+    .site-essay-toggle:hover { background: rgba(236,72,153,.13); }
+    .site-essay-toggle .arrow { transition: transform .25s; font-size: .7rem; }
+    .site-essay-toggle.open .arrow { transform: rotate(180deg); }
+
+    .site-essay-answer {
+      display: none;
+      padding: 1rem 1.25rem;
+      font-size: .88rem;
+      line-height: 1.8;
+      color: var(--site-muted);
+      border-top: 1px solid var(--site-border);
+      background: rgba(255,255,255,.02);
+      white-space: pre-line;
+    }
+    .site-essay-answer.open { display: block; }
+
+    /* ═══════════════════════════════════════════
+       SCROLLBAR
+       ═══════════════════════════════════════════ */
+    ::-webkit-scrollbar { width: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: rgba(255,255,255,.12); border-radius: 100px; }
+
+    /* ═══════════════════════════════════════════
+       FILTERS & RESPONSIVE
+       ═══════════════════════════════════════════ */
+    .site-filters {
+      display: flex;
+      gap: .4rem;
+      background: var(--site-surface);
+      border: 1px solid var(--site-border);
+      padding: .4rem;
+      border-radius: 100px;
+      margin: 0 auto 1.75rem;
+      width: fit-content;
+      max-width: 100%;
+      overflow-x: auto;
+      scrollbar-width: none;
+      backdrop-filter: blur(12px);
+    }
+    .site-filters::-webkit-scrollbar { display: none; }
+    .site-filter-btn {
+      background: transparent;
+      border: none;
+      color: var(--site-muted);
+      padding: .6rem 1.2rem;
+      border-radius: 100px;
+      font-size: .85rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all .2s;
+      white-space: nowrap;
+    }
+    .site-filter-btn:hover {
+      color: var(--site-text);
+      background: rgba(255,255,255,.05);
+    }
+    body.light-mode .site-filter-btn:hover { background: rgba(0,0,0,.05); }
+    .site-filter-btn.active {
+      background: var(--site-text);
+      color: var(--fl-bg);
+    }
+
+    @media (max-width: 600px) {
+      #app-controls {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: .5rem;
+      }
+      .site-ctrl-group { grid-column: 1 / -1; justify-content: center; }
+      #btn-theme { grid-column: 1 / -1; justify-content: center; }
+      #btn-start, #btn-solutions, #btn-score, #btn-reset { 
+        width: 100%; justify-content: center; 
+      }
+      .site-filters {
+        justify-content: flex-start;
+        border-radius: var(--site-radius);
+      }
+      .site-score-grid { grid-template-columns: repeat(3, 1fr); }
+    }
+  </style>
+</head>
+<body>
+
+<!-- ════ FLASHA DESIGN SYSTEM v4.1 — BEGIN ════ -->
+
+<!-- A: Intro / Loading Screen -->
+<div id="fl-intro" role="status" aria-label="Flasha — Loading" aria-live="polite" dir="ltr">
+  <div class="fl-intro-grid" aria-hidden="true"></div>
+  <div class="fl-intro-orb fl-intro-orb--a" aria-hidden="true"></div>
+  <div class="fl-intro-orb fl-intro-orb--b" aria-hidden="true"></div>
+  <div class="fl-intro-orb fl-intro-orb--c" aria-hidden="true"></div>
+  <div class="fl-intro-noise" aria-hidden="true"></div>
+  <div class="fl-intro-stage">
+    <div class="fl-intro-ring-wrap" aria-hidden="true">
+      <svg class="fl-intro-ring-svg" viewBox="0 0 140 140" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="fl-grad-ring" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%"   stop-color="var(--fl-accent-a)"/>
+            <stop offset="50%"  stop-color="var(--fl-accent-b)"/>
+            <stop offset="100%" stop-color="var(--fl-accent-c)"/>
+          </linearGradient>
+        </defs>
+        <circle class="fl-ring-track" cx="70" cy="70" r="62" stroke-width="1"/>
+        <circle class="fl-ring-arc"   cx="70" cy="70" r="62" stroke-width="1.5"
+                stroke-linecap="round" stroke="url(#fl-grad-ring)"/>
+      </svg>
+      <span class="fl-pulse-ring fl-pulse-ring--1"></span>
+      <span class="fl-pulse-ring fl-pulse-ring--2"></span>
+      <div class="fl-intro-emblem">
+        <span class="fl-intro-emoji" role="img" aria-label="Flasha flower card">🎴</span>
+      </div>
+    </div>
+    <div class="fl-intro-wordmark" aria-label="FLASHA" aria-hidden="true">
+      <span class="fl-wm-letter" style="--d:0">F</span>
+      <span class="fl-wm-letter" style="--d:1">L</span>
+      <span class="fl-wm-letter" style="--d:2">A</span>
+      <span class="fl-wm-letter" style="--d:3">S</span>
+      <span class="fl-wm-letter" style="--d:4">H</span>
+      <span class="fl-wm-letter" style="--d:5">A</span>
+    </div>
+    <p class="fl-intro-byline" aria-hidden="true">
+      A Bespoke Creation of&nbsp;<em>Flasha</em>
+    </p>
+    <div class="fl-intro-bar"
+         role="progressbar"
+         aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"
+         aria-label="Loading">
+      <span class="fl-intro-bar-fill" aria-hidden="true"></span>
+      <span class="fl-intro-bar-dot"  aria-hidden="true"></span>
+    </div>
+    <span class="fl-corner fl-corner--tl" aria-hidden="true"></span>
+    <span class="fl-corner fl-corner--tr" aria-hidden="true"></span>
+    <span class="fl-corner fl-corner--bl" aria-hidden="true"></span>
+    <span class="fl-corner fl-corner--br" aria-hidden="true"></span>
+  </div>
+  <div class="fl-intro-badge" aria-hidden="true">
+    <span class="fl-badge-dot"></span>
+    <span class="fl-badge-text">Design Signature System · v4.1</span>
+    <span class="fl-badge-dot"></span>
+  </div>
+</div>
+
+<!-- B: FAB + Social Menu -->
+<div id="fl-fab-root" role="navigation" aria-label="Flasha — Social Links" dir="ltr">
+  <div id="fl-fab-menu" role="menu" aria-hidden="true" aria-label="Connect with Flasha">
+    <div class="fl-panel-bar" aria-hidden="true"></div>
+    <div class="fl-panel-head">
+      <div class="fl-panel-head-left">
+        <span class="fl-panel-emoji" role="img" aria-label="Flasha">🎴</span>
+        <div class="fl-panel-brand">
+          <span class="fl-panel-name">Flasha</span>
+          <span class="fl-panel-tagline">Connect with me</span>
+        </div>
+      </div>
+      <div class="fl-panel-dots" aria-hidden="true">
+        <span></span><span></span><span></span>
+        <span></span><span></span><span></span>
+        <span></span><span></span><span></span>
+      </div>
+    </div>
+    <div class="fl-panel-divider" aria-hidden="true"></div>
+    <ul class="fl-link-list" role="none">
+      <li role="none">
+        <a href="https://youtube.com/@flasha_0?si=Am46gTJ9Hk3lyHEV" target="_blank" rel="noopener noreferrer"
+           class="fl-link fl-link--yt" role="menuitem" aria-label="Flasha on YouTube (opens in new tab)">
+          <span class="fl-link-chip" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="currentColor"><path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/></svg>
+          </span>
+          <span class="fl-link-body">
+            <span class="fl-link-name">YouTube</span>
+            <span class="fl-link-handle">@flasha_0</span>
+          </span>
+          <span class="fl-link-go" aria-hidden="true">
+            <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8h10M9 4l4 4-4 4"/></svg>
+          </span>
+        </a>
+      </li>
+      <li role="none">
+        <a href="https://www.instagram.com/flasha_0/" target="_blank" rel="noopener noreferrer"
+           class="fl-link fl-link--ig" role="menuitem" aria-label="Flasha on Instagram (opens in new tab)">
+          <span class="fl-link-chip" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z"/></svg>
+          </span>
+          <span class="fl-link-body">
+            <span class="fl-link-name">Instagram</span>
+            <span class="fl-link-handle">@flasha_0</span>
+          </span>
+          <span class="fl-link-go" aria-hidden="true">
+            <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8h10M9 4l4 4-4 4"/></svg>
+          </span>
+        </a>
+      </li>
+      <li role="none">
+        <a href="https://discord.com/users/1484153478421942335" target="_blank" rel="noopener noreferrer"
+           class="fl-link fl-link--dc" role="menuitem" aria-label="Flasha on Discord (opens in new tab)">
+          <span class="fl-link-chip" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="currentColor"><path d="M20.317 4.37a19.791 19.791 0 0 0-4.885-1.515.074.074 0 0 0-.079.037c-.21.375-.444.864-.608 1.25a18.27 18.27 0 0 0-5.487 0 12.64 12.64 0 0 0-.617-1.25.077.077 0 0 0-.079-.037A19.736 19.736 0 0 0 3.677 4.37a.07.07 0 0 0-.032.027C.533 9.046-.32 13.58.099 18.057.1 18.079.11 18.1.128 18.113a19.9 19.9 0 0 0 5.993 3.03.078.078 0 0 0 .084-.028 14.09 14.09 0 0 0 1.226-1.994.076.076 0 0 0-.041-.106 13.107 13.107 0 0 1-1.872-.892.077.077 0 0 1-.008-.128 10.2 10.2 0 0 0 .372-.292.074.074 0 0 1 .077-.01c3.928 1.793 8.18 1.793 12.062 0a.074.074 0 0 1 .078.01c.12.098.246.198.373.292a.077.077 0 0 1-.006.127 12.299 12.299 0 0 1-1.873.892.077.077 0 0 0-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 0 0 .084.028 19.839 19.839 0 0 0 6.002-3.03.077.077 0 0 0 .032-.054c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 0 0-.031-.03zM8.02 15.33c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.956-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.956 2.418-2.157 2.418zm7.975 0c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.955-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.946 2.418-2.157 2.418z"/></svg>
+          </span>
+          <span class="fl-link-body">
+            <span class="fl-link-name">Discord</span>
+            <span class="fl-link-handle">Flasha_0</span>
+          </span>
+          <span class="fl-link-go" aria-hidden="true">
+            <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8h10M9 4l4 4-4 4"/></svg>
+          </span>
+        </a>
+      </li>
+      <li role="none">
+        <a href="https://api.whatsapp.com/send/?phone=201019953525" target="_blank" rel="noopener noreferrer"
+           class="fl-link fl-link--wa" role="menuitem" aria-label="Contact Flasha on WhatsApp (opens in new tab)">
+          <span class="fl-link-chip" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 0 1-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 0 1-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 0 1 2.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0 0 12.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 0 0 5.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 0 0-3.48-8.413z"/></svg>
+          </span>
+          <span class="fl-link-body">
+            <span class="fl-link-name">WhatsApp</span>
+            <span class="fl-link-handle">+20 101 995 3525</span>
+          </span>
+          <span class="fl-link-go" aria-hidden="true">
+            <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8h10M9 4l4 4-4 4"/></svg>
+          </span>
+        </a>
+      </li>
+      <li role="none">
+        <a href="https://t.me/Flasha_0" target="_blank" rel="noopener noreferrer"
+           class="fl-link fl-link--tg" role="menuitem" aria-label="Flasha on Telegram (opens in new tab)">
+          <span class="fl-link-chip" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="currentColor"><path d="M11.944 0A12 12 0 0 0 0 12a12 12 0 0 0 12 12 12 12 0 0 0 12-12A12 12 0 0 0 12 0a12 12 0 0 0-.056 0zm4.962 7.224c.1-.002.321.023.465.14a.506.506 0 0 1 .171.325c.016.093.036.306.02.472-.18 1.898-.962 6.502-1.36 8.627-.168.9-.499 1.201-.82 1.23-.696.065-1.225-.46-1.9-.902-1.056-.693-1.653-1.124-2.678-1.8-1.185-.78-.417-1.21.258-1.91.177-.184 3.247-2.977 3.307-3.23.007-.032.014-.15-.056-.212s-.174-.041-.249-.024c-.106.024-1.793 1.14-5.061 3.345-.48.33-.913.49-1.302.48-.428-.008-1.252-.241-1.865-.44-.752-.245-1.349-.374-1.297-.789.027-.216.325-.437.893-.663 3.498-1.524 5.83-2.529 6.998-3.014 3.332-1.386 4.025-1.627 4.476-1.635z"/></svg>
+          </span>
+          <span class="fl-link-body">
+            <span class="fl-link-name">Telegram</span>
+            <span class="fl-link-handle">@Flasha_0</span>
+          </span>
+          <span class="fl-link-go" aria-hidden="true">
+            <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8h10M9 4l4 4-4 4"/></svg>
+          </span>
+        </a>
+      </li>
+      <li role="none">
+        <a href="https://github.com/Flasha-0" target="_blank" rel="noopener noreferrer"
+           class="fl-link fl-link--gh" role="menuitem" aria-label="Flasha on GitHub (opens in new tab)">
+          <span class="fl-link-chip" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></svg>
+          </span>
+          <span class="fl-link-body">
+            <span class="fl-link-name">GitHub</span>
+            <span class="fl-link-handle">Flasha-0</span>
+          </span>
+          <span class="fl-link-go" aria-hidden="true">
+            <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8h10M9 4l4 4-4 4"/></svg>
+          </span>
+        </a>
+      </li>
+    </ul>
+    <div class="fl-panel-foot" aria-hidden="true">
+      <span class="fl-panel-foot-rule"></span>
+      <span class="fl-panel-foot-label">Crafted by Flasha 🎴</span>
+      <span class="fl-panel-foot-rule"></span>
+    </div>
+  </div>
+
+  <button id="fl-fab-btn" type="button"
+          aria-label="Open Flasha social links"
+          aria-expanded="false"
+          aria-controls="fl-fab-menu"
+          aria-haspopup="true">
+    <span class="fl-fab-halo fl-fab-halo--a" aria-hidden="true"></span>
+    <span class="fl-fab-halo fl-fab-halo--b" aria-hidden="true"></span>
+    <span class="fl-fab-face" aria-hidden="true">
+      <span class="fl-fab-ico fl-fab-ico--brand">🎴</span>
+      <span class="fl-fab-ico fl-fab-ico--close">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
+             stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+          <line x1="18" y1="6"  x2="6"  y2="18"/>
+          <line x1="6"  y1="6"  x2="18" y2="18"/>
+        </svg>
+      </span>
+    </span>
+  </button>
+</div>
+
+<!-- ④ Main content -->
+<main id="app-wrapper">
+
+  <!-- HEADER -->
+  <header id="app-header">
+    <div class="site-course-tag">📚 مادة التربية الميدانية</div>
+    <h1 class="site-title">بنك الأسئلة التفاعلي</h1>
+    <p class="site-subtitle">التربية الميدانية — إعداد المعلم · كلية التربية</p>
+  </header>
+
+  <!-- CONTROLS -->
+  <div id="app-controls">
+    <div class="site-ctrl-group">
+      <label for="timer-input">⏱ مدة الامتحان (دقيقة):</label>
+      <input type="number" id="timer-input" class="site-input" min="1" max="180" value="20">
+    </div>
+    <button id="btn-theme" class="site-btn site-btn--secondary" onclick="toggleTheme()" aria-label="تبديل وضع الألوان">🌓</button>
+    <button id="btn-start" class="site-btn site-btn--primary" onclick="startExam()">▶ بدء الامتحان</button>
+    <button id="btn-solutions" class="site-btn site-btn--teal" onclick="toggleSolutions()">👁 إظهار الحلول</button>
+    <button id="btn-score" class="site-btn site-btn--secondary" onclick="showScore()">📊 النتيجة</button>
+    <button id="btn-reset" class="site-btn site-btn--reset" onclick="resetAll()">↺ إعادة تعيين</button>
+  </div>
+
+  <!-- TIMER -->
+  <div id="app-timer-bar">
+    <span style="font-size:.85rem;color:var(--site-muted)">الوقت المتبقي</span>
+    <div class="site-timer-track">
+      <div class="site-timer-fill" id="timer-fill"></div>
+    </div>
+    <div class="site-timer-display" id="timer-display">00:00</div>
+  </div>
+
+  <!-- SCORE PANEL -->
+  <div id="app-score">
+    <div class="site-score-grid">
+      <div class="site-score-card correct">
+        <div class="val" id="score-correct">0</div>
+        <div class="lbl">✅ صحيح</div>
+      </div>
+      <div class="site-score-card wrong">
+        <div class="val" id="score-wrong">0</div>
+        <div class="lbl">❌ خطأ</div>
+      </div>
+      <div class="site-score-card pct">
+        <div class="val" id="score-pct">0%</div>
+        <div class="lbl">📈 النسبة</div>
+      </div>
+    </div>
+    <div class="site-score-bar-wrap">
+      <div class="site-score-bar-fill" id="score-bar" style="width:0%"></div>
+    </div>
+  </div>
+
+  <!-- FILTERS -->
+  <div id="app-filters" class="site-filters" role="tablist">
+    <button class="site-filter-btn active" role="tab" onclick="filterQuestions('all', this)">الكل</button>
+    <button class="site-filter-btn" role="tab" onclick="filterQuestions('tf', this)">✓✗ صواب وخطأ</button>
+    <button class="site-filter-btn" role="tab" onclick="filterQuestions('mcq', this)">؟ اختيارات</button>
+    <button class="site-filter-btn" role="tab" onclick="filterQuestions('essay', this)">✍ مقالي</button>
+  </div>
+
+  <!-- T/F QUESTIONS -->
+  <div id="sec-tf">
+    <div class="site-section-header">
+      <div class="site-section-icon" style="background:rgba(6,182,212,.15);color:var(--fl-accent-c)">✓✗</div>
+      <h2>أسئلة الصواب والخطأ</h2>
+      <span class="site-count" id="tf-count"></span>
+    </div>
+    <div id="tf-container"></div>
+  </div>
+
+  <!-- MCQ QUESTIONS -->
+  <div id="sec-mcq">
+    <div class="site-section-header">
+      <div class="site-section-icon" style="background:rgba(168,85,247,.15);color:var(--fl-accent-a)">؟</div>
+      <h2>أسئلة الاختيار من متعدد</h2>
+      <span class="site-count" id="mcq-count"></span>
+    </div>
+    <div id="mcq-container"></div>
+  </div>
+
+  <!-- ESSAY QUESTIONS -->
+  <div id="sec-essay">
+    <div class="site-section-header">
+      <div class="site-section-icon" style="background:rgba(236,72,153,.15);color:var(--fl-accent-b)">✍</div>
+      <h2>الأسئلة المقالية</h2>
+      <span class="site-count" id="essay-count"></span>
+    </div>
+    <div id="essay-container"></div>
+  </div>
+
+</main>
+
+<!-- C: Footer — must be last element inside <body> -->
+<footer id="fl-footer" role="contentinfo">
+  <div class="fl-footer-shimmer" aria-hidden="true"></div>
+  <div class="fl-footer-inner">
+    <span class="fl-footer-rule"  aria-hidden="true"></span>
+    <p class="fl-footer-copy">
+      Crafted by&nbsp;
+      <a href="https://github.com/Flasha-0" target="_blank" rel="noopener noreferrer"
+         class="fl-footer-link" aria-label="Flasha on GitHub (opens in new tab)">
+        Flasha&nbsp;<span aria-hidden="true">🎴</span>
+      </a>
+    </p>
+    <span class="fl-footer-rule" aria-hidden="true"></span>
+  </div>
+</footer>
+
+<!-- ════ FLASHA DESIGN SYSTEM v4.1 — END ════ -->
+
+<!-- ⑤ Flasha script -->
+<script src="https://cdn.jsdelivr.net/gh/Flasha-0/flasha-design-system@main/flasha-scripts.js" defer></script>
+
+<!-- ⑥ Exam script -->
+<script>
+/* ═══════════════════════════════════════════════════════
+   examData — replace this const with your real JSON data
+   ═══════════════════════════════════════════════════════ */
+const examData = {
+  "أسئلة_الصواب_والخطأ": [
+    "1- الأنشطة والاجراءات التي تتيح مشاهدة وممارسة التدريس في مواقف واقعية - تعرف بالتدريب الميداني (صواب)",
+    "2- التربية العلمية للمعلم جزء من التدريب الميداني (صواب - يقصد بها التربية العملية/الميدانية)",
+    "3- الكفايات المهنية التي يحتاجها المعلم في ادائه لمهنة التعليم - تعرف بالاعداد الأكاديمي (خطأ - تعرف بالإعداد المهني/التربوي، أما الأكاديمي فهو مادة التخصص)",
+    "4- يشارك مدير المدرسة المضيفة في التقويم البنائي للطلاب المتدربين (صواب)",
+    "5- يشارك مدير المدرسة المضيفة في التقويم النهائي للطلاب المتدربين (صواب)",
+    "6- من مهام الطالب المتدرب توظيف الأدوات التكنولوجية في التدريس بطريقة فعالة (صواب)",
+    "7- معرفة الطالب المتدرب بمصادر التعلم المتاحة من عدمه لا علاقة له بالتدريب الميداني (خطأ - بل هو من أساسيات نجاح التدريب)",
+    "8- يحتوي ملف الطالب المعلم على الأنشطة المكلف بها اثناء التدريب الميداني (صواب - ملف الإنجاز/البورتفوليو)",
+    "9- يهدف التقويم البنائي الى تحديد نقاط القوة ونقاط الضعف لدى الطالب المعلم (صواب)",
+    "10- يتيح التدريب الميداني فرصة الممارسة الفعلية لمهارات التدريس (صواب)",
+    "11- يتدرب الطالب المعلم على القيادة وعلى مهارة اتخاذ القرار في المواقف المفاجئة اثناء ادائه التدريسي (صواب)",
+    "12- يمكنني القيام بعملية التدريس دون الحاجة الى اعداد مهني (خطأ - الإعداد المهني شرط أساسي لامتلاك مهارات التدريس)",
+    "13- يقتصر تقويم الطالب المعلم على ما يقوم به من مهام تدريسية داخل الفصل (خطأ - يمتد للأنشطة اللاصفية والالتزام وعلاقته بالزملاء)",
+    "14- المهارات الحركية والأنشطة الصفية واللاصفية من مكونات التربية الميدانية الأدائية (صواب)",
+    "15- المشاهدة المنظمة والهادفة والملاحظة الواعية من اسس التربية الميدانية (صواب)",
+    "16- من مظاهر تحمل مسؤليات مهنة التدريس ان ينمي ويطور المعلم نفسه مهنيا (صواب)",
+    "17- الجوانب المعرفية والعقلية لأبعاد عملية التدريس من مكونات التربية الميدانية المهارية (خطأ - هي من مكونات الجانب المعرفي، بينما المهارية ترتبط بالأداء)",
+    "18- اعلام الطلاب المعلمين بالأحكام العامة ببرنامج التدريب الميداني من مهام مدير المدرسة المضيفة (خطأ - هذه من مهام مكتب التدريب الميداني بالكلية والمشرف الأكاديمي)",
+    "19- يستخدم التقويم البنائي في وضع تقدير نهائي للطالب المعلم (خطأ - التقويم الختامي/النهائي هو الذي يضع التقدير، البنائي هدفه التحسين والتعديل)",
+    "20- تشخيص حالات التأخر الدراسي يتطلب معرفة المعلم بمبادئ التربية العلاجية وتقنياتها (صواب)",
+    "21- يقصد بالتدريب الميداني التربية العلمية للمعلم (خطأ - يقصد بها التربية \"العملية\")",
+    "22- تنمية اتجاهات ايجابية نحو مهنة التدريس من مكونات التربية الميدانية الوجدانية (صواب)",
+    "23- يكتسب الطالب المعلم مهارات اجتماعية من خلال تفاعله مع طلابه (صواب)",
+    "24- يهدف التقويم البنائي الى مساعدة الطالب المعلم على نموه المهني (صواب)",
+    "25- لا توجد علاقة بين نجاح برنامج التربية الميدانية ومعرفة الطلاب المعلمين بالأحكام العامة لبرنامج التدريب الميداني (خطأ - معرفة الأحكام شرط لنجاح التطبيق والالتزام)",
+    "26- من اسس التربية الميدانية تقويم كل ما يقوم به الطلاب المعلمون داخل جدران المدرسة (صواب)",
+    "27- يهدف التدريب الميداني الى تعريف الطالب المعلم بمصادر التعلم المتاحة (صواب)",
+    "28- من مهام مدير المدرسة متابعة حضور وانصراف الطلاب المتدربين (صواب)",
+    "29- تشخيص حالات التأخر الدراسي ليس له علاقة بفهم معني الفروق الفردية بين التلاميذ (خطأ - الفروق الفردية هي الأساس لتشخيص التأخر)",
+    "30- مكتب التدريب الميداني بالكلية هو حلقة الوصل بين مدرسة تطبيق التدريب الميداني والمتعلم المتعاون (صواب)",
+    "31- حضور بعض الحصص ومشاهدة الدروس ليست من مهام مدير المدرسة المضيفة (خطأ - يحضر بعضها لتقييم انضباط وشخصية المتدرب)",
+    "32- تصميم الأنشطة التعليمية واشراك التلاميذ في التخطيط والتنفيذ والتقويم من معايير التدريس الفعال (صواب)",
+    "33- مرحلة المشاهدة في التدريب الميداني تعني ملاحظة معلم الصف الدراسي اثناء قيامه بأدوارة التدريسية (صواب)",
+    "34- من معايير مهنه التعليم الالتزام باداب واخلاقيات المهنة (صواب)",
+    "35- تعريف الطالب المعلم بنتائج ادائه التدريسي من مهام مدير المدرسة (خطأ - هي بالأساس مهمة المشرف الأكاديمي والمعلم المتعاون من خلال التغذية الراجعة)",
+    "36- تحديد احتياجات التلاميذ التعليمية يتم عن طريق انشطة استكشافية متنوعة (صواب)",
+    "37- تخطيط المعلم لتدريس مادته يعني تمكنه من صياغة اهداف تعليمية تتفق مع ظروف البيئة ومستوى التلاميذ (صواب)",
+    "38- احترام المعلم لشخصيات تلاميذة وامكاناتهم من معايير اخلاقيات مهنة التدريس (صواب)",
+    "39- من مظاهر استخدام المعلم لاستراتيجيات تدريس فعالة اشراك التلاميذ في عملية التعلم (صواب)",
+    "40- من مهام الطالب المعلم المشاركة الفعالة في بيئة الصف الدراسي والبيئة المدرسية (صواب)",
+    "41- الحرص على ان يكون مظهر المعلم محترما من معايير اخلاقيات مهنة التدريس (صواب)"
+  ],
+  "أسئلة_الاختيار_من_متعدد": [
+    {
+      "السؤال": "1- التخطيط للعملية التعليمية وتنفيذها وقيادة التلاميذ لتحقيق الأهداف التعليمية - من مهام :",
+      "الاختيارات": [
+        "(أ) الطالب المعلم (الإجابة الصحيحة: لأن التدريب الميداني يضع المتدرب في دور المعلم الفعلي ليقوم بالتخطيط والتنفيذ بنفسه كجزء من تقييمه).",
+        "(ب) المعلم المتعاون (خطأ: دوره التوجيه والإرشاد للمتدرب، وليس القيام بالتدريس نيابة عنه في حصص التدريب).",
+        "(ج) معلم المادة (خطأ: هو نفس المعلم المتعاون، دوره الإشراف المباشر).",
+        "(د) مدير المدرسة المضيفة (خطأ: دوره إداري وتنظيمي وتقييمي عام، ولا يتدخل في التخطيط لدروس الطلاب)."
+      ]
+    },
+    {
+      "السؤال": "2- تمكن المعلم من اكتشاف التلاميذ المتفوقين ووضع برامج تنمي تفوقهم - من المعايير ذات الصلة بمجال :",
+      "الاختيارات": [
+        "(أ) التعليم الاثرائي (الإجابة الصحيحة: التعليم الإثرائي هو المجال التربوي المخصص لتنمية قدرات الموهوبين والمتفوقين بما يتجاوز المنهج العادي).",
+        "(ب) التدريس الفعال (خطأ: التدريس الفعال مصطلح عام يشمل كل الطلاب وليس مخصصاً لبرامج المتفوقين).",
+        "(ج) بيئة التعليم والتعلم (خطأ: يركز هذا المجال على المناخ الفيزيائي والنفسي للفصل).",
+        "(د) ربط المدرسة بالمجتمع (خطأ: هذا المجال يختص بالعلاقة مع أولياء الأمور والمؤسسات المحلية)."
+      ]
+    },
+    {
+      "السؤال": "3- تمهين الطالب المعلم لممارسة مهنة التعليم ، يطلق عليها :",
+      "الاختيارات": [
+        "(أ) اعداد اكاديمي (خطأ: الإعداد الأكاديمي يختص بالمادة العلمية كقوانين الرياضيات أو قواعد اللغة).",
+        "(ب) اعداد تربوي (الإجابة الصحيحة: الإعداد التربوي (والذي يشمل التدريب الميداني) هو ما يكسب الطالب الكفايات المهنية وطرائق التدريس وعلم النفس).",
+        "(ج) تدريب ميداني (خطأ: التدريب الميداني هو الجانب التطبيقي فقط من الإعداد التربوي الشامل).",
+        "(د) دورات تدريبية (خطأ: مصطلح عام غير دقيق أكاديمياً في سياق إعداد المعلم بالكلية)."
+      ]
+    },
+    {
+      "السؤال": "4- التخطيط المسبق والفعال للتدريب الميداني - من مهام :",
+      "الاختيارات": [
+        "(أ) المعلم المتعاون (خطأ: دوره تنفيذي داخل المدرسة فقط).",
+        "(ب) المشرف الأكاديمي (خطأ: دوره متابعة وتقييم التنفيذ في المدارس).",
+        "(ج) مكتب التربية العملية (الإجابة الصحيحة: المكتب بالكلية هو الجهة الإدارية التي تضع الخطط، وتخاطب مديريات التربية والتعليم، وتوزع الطلاب على المدارس).",
+        "(د) ادارة المدرسة (خطأ: إدارة المدرسة تستقبل المتدربين وتنفذ الخطة بالتنسيق مع الكلية)."
+      ]
+    },
+    {
+      "السؤال": "5- يتم وضع برنامجا علاجيا للطالب المعلم الذي يظهر قصورا في بعض جوانب الأداء التدريسي - في ضوء :",
+      "الاختيارات": [
+        "(أ) رأي المشرف الأكاديمي (خطأ: رأي المشرف جزء من عملية أكبر وهي التقويم).",
+        "(ب) رأي مدير المدرسة (خطأ: يفتقر للشمولية التربوية للمشكلة).",
+        "(ج) نتائج التقويم النهائي (خطأ: التقويم النهائي يكون في نهاية البرنامج ولا مجال بعده للعلاج).",
+        "(د) نتائج التقويم البنائي (الإجابة الصحيحة: التقويم البنائي (المستمر/التكويني) يجرى أثناء التدريب لاكتشاف الأخطاء فوراً ووضع خطة لعلاجها قبل التقييم النهائي)."
+      ]
+    },
+    {
+      "السؤال": "6- اشراك المتدربين في الأنشطة اللاصفية وتوجيههم لتمكينهم من الألمام بها - من مهام :",
+      "الاختيارات": [
+        "(أ) المعلم المتعاون (خطأ: يركز المعلم المتعاون بشكل أساسي على الأنشطة الصفية والمادة العلمية).",
+        "(ب) المشرف الأكاديمي (خطأ: يركز على التقييم والتوجيه التربوي العام).",
+        "(ج) مدير المدرسة (الإجابة الصحيحة: مدير المدرسة هو المسؤول عن توزيع الريادات والإشراف المدرسي والأنشطة المدرسية العامة على طاقم المدرسة والمتدربين).",
+        "(د) الطالب المعلم (خطأ: هو منفذ الأنشطة وليس منظمها)."
+      ]
+    },
+    {
+      "السؤال": "7- تعريف الطلاب المتدربين بمرافق المدرسة من معامل ومكتبات ومصادر المعلومات - من مهام :",
+      "الاختيارات": [
+        "(أ) المعلم المتعاون (خطأ: دوره محصور أكثر في نطاق الفصل والمادة).",
+        "(ب) المشرف الأكاديمي (خطأ: المشرف زائر للمدرسة وليس من أهلها ليعرف الطلاب بمرافقها).",
+        "(ج) مدير المدرسة (الإجابة الصحيحة: من مهام الإدارة المدرسية في بداية فترة التدريب عمل جولة تعريفية (تهيئة) للمتدربين بمرافق المدرسة).",
+        "(د) معلم المقرر (خطأ: غير متواجد بالمدرسة)."
+      ]
+    },
+    {
+      "السؤال": "8- يشترك في تقييم اداء الطلاب المتدربين في نهاية مرحلة التدريب الأتي اسماؤهم ما عدا :",
+      "الاختيارات": [
+        "(أ) المعلم المتعاون (خطأ استبعادي: لأنه يشارك في التقييم).",
+        "(ب) المشرف الأكاديمي (خطأ استبعادي: لأنه يشارك بل هو المقيّم الأساسي).",
+        "(ج) مدير المدرسة (خطأ استبعادي: لأنه يشارك بتقييم الانضباط والشخصية).",
+        "(د) معلم المقرر (الإجابة الصحيحة: أستاذ المادة بالكلية (معلم المقرر) لا ينزل للمدارس لتقييم التدريب الميداني، بل يقيم الجانب النظري في امتحانات الكلية)."
+      ]
+    },
+    {
+      "السؤال": "9- تمكن المعلم من تشخيص حالات التأخر الدراسي - من المعايير ذات الصلة :",
+      "الاختيارات": [
+        "(أ) بالتعليم العلاجي (الإجابة الصحيحة: التعليم العلاجي هو الذي يستهدف الطلاب ذوي التحصيل المتدني أو المتأخرين دراسياً لمعالجة ضعفهم).",
+        "(ب) بمجال التدريس (خطأ: التدريس مصطلح عام يشمل كل الفئات).",
+        "(ج) ببيئة التعلم (خطأ: البيئة تركز على إدارة الصف مادياً ونفسياً).",
+        "(د) الثقافة العامة (خطأ: الثقافة العامة بعيدة عن التخصص التربوي الدقيق كالتأخر الدراسي)."
+      ]
+    },
+    {
+      "السؤال": "10- اعطاء المتدربين صورة واضحة عن المنهج وأنشطته ووسائل التقويم المستخدمة في المدرسة - من مهام :",
+      "الاختيارات": [
+        "(أ) المعلم المتعاون (الإجابة الصحيحة: هو المعلم الأصلي للمادة في المدرسة، وهو الأقدر على إعطاء المتدرب توزيع المنهج وسجل الدرجات وخطط التقويم المتبعة).",
+        "(ب) المشرف الأكاديمي (خطأ: المشرف يقيّم طرق التدريس، لكن تفاصيل المنهج المدرسي الدقيقة مسؤولية معلم المدرسة).",
+        "(ج) مدير المدرسة (خطأ: دوره إداري تنظيمي وليس فنياً دقيقاً في كل مادة).",
+        "(د) معلم المقرر (خطأ: ليس له علاقة بالمنهج المدرسي المطبق)."
+      ]
+    },
+    {
+      "السؤال": "11- المشاركة في الأنشطة اللاصفية وتكوين الجماعات المدرسية المختلفة - من مهام :",
+      "الاختيارات": [
+        "(أ) المعلم المتعاون (خطأ: السؤال يسأل عن المهام التي يجب على \"المتدرب\" القيام بها أثناء فترة تدريبه ليتعلم أدوار المعلم الشاملة).",
+        "(ب) المشرف الأكاديمي (خطأ: دوره التقييم والتوجيه).",
+        "(ج) مدير المدرسة (خطأ: المدير يكلف، لكن المُنفذ أو المشارك هو المتدرب).",
+        "(د) الطالب المعلم (الإجابة الصحيحة: من أدوار الطالب المعلم ألا يقتصر تدريبه على الحصة، بل يشارك في الإذاعة، الريادة، والجماعات المدرسية)."
+      ]
+    },
+    {
+      "السؤال": "12- مشاهدة المتدربين اثناء القيام بالتدريس وتقديم تغذية راجعة لهم - من مهام :",
+      "الاختيارات": [
+        "(أ) المعلم المتعاون (خطأ: يشارك، ولكنه ليس المسؤول الأكاديمي الأول عن التغذية الراجعة وفق معايير التدريس التربوية الحديثة المنهجية).",
+        "(ب) المشرف الأكاديمي (الإجابة الصحيحة: المهمة الأساسية للمشرف (أستاذ الكلية) هي المشاهدة الصفية وتقديم التغذية الراجعة (Feedback) وتصحيح مسار الطالب المعلم تربوياً).",
+        "(ج) مدير المدرسة (خطأ: يراقب الانضباط العام ولا يقدم تغذية راجعة تخصصية في طرق التدريس).",
+        "(د) الطالب المعلم (خطأ: هو المُتلقي للتغذية الراجعة وليس المُقدم لها - إلا في حالة تقييم الأقران وهي حالة فرعية)."
+      ]
+    },
+    {
+      "السؤال": "13- الالتزام بآداب واخلاقيات مهنة التعليم من المعايير ذات الصلة بمجال :",
+      "الاختيارات": [
+        "(أ) الثقافة العامة (خطأ: الثقافة العامة تشمل معلومات عامة خارج التخصص).",
+        "(ب) مهنة التعليم (الإجابة الصحيحة: أخلاقيات المهنة (كالعدل، السرية، احترام الطالب) هي صلب معايير مهنة التعليم كمهنة راقية).",
+        "(ج) ادارة المدرسة (خطأ: الإدارة معنية بتطبيق اللوائح).",
+        "(د) التدريس (خطأ: التدريس يركز على الجانب الأدائي/الفني داخل الفصل)."
+      ]
+    },
+    {
+      "السؤال": "14- الاطلاع على نماذج الامتحانات والواجبات وتحليلها للاستفادة منها - من مهام :",
+      "الاختيارات": [
+        "(أ) المعلم المتعاون (خطأ: هو من يمتلك هذه النماذج ويوفرها).",
+        "(ب) معلم المقرر (خطأ: لا علاقة له بتطبيق المدرسة).",
+        "(ج) مدير المدرسة (خطأ: بعيد عن التفاصيل الفنية للمادة).",
+        "(د) الطالب المعلم (الإجابة الصحيحة: يقوم الطالب المعلم في مرحلة \"المشاهدة\" بالاطلاع على سجلات المعلم المتعاون ونماذج امتحاناته ليتعلم كيفية صياغة الأسئلة وتصحيحها)."
+      ]
+    },
+    {
+      "السؤال": "15- تمكن المعلم من تحقيق التكامل بين المادة العلمية في مجال تخصصه والمواد الأخرى من المعايير ذات الصلة بمجال :",
+      "الاختيارات": [
+        "(أ) التخصص (الإجابة الصحيحة: المعيار هنا يقيس مدى تعمق المعلم في بنيته المعرفية لتخصصه لدرجة تجعله قادراً على ربط تخصصه (كالرياضيات) بالمواد الأخرى (كالفيزياء)).",
+        "(ب) التدريس (خطأ: التدريس يتعلق بكيفية التوصيل لا البنية المعرفية التخصصية).",
+        "(ج) التعلم العلاجي والاثرائي (خطأ: يتعلق بمستويات الطلاب).",
+        "(د) مهنة التعليم (خطأ: يتعلق بالجانب القيمي والوظيفي للمهنة)."
+      ]
+    }
+  ],
+  "الأسئلة_المقالية": [
+    {
+      "السؤال": "1- ما مهام وحدة التربية الميدانية بكلية التربية ؟",
+      "الإجابة": "- التخطيط والتنظيم لبرنامج التربية الميدانية وإعداد الجداول.\n- التنسيق مع مديريات التربية والتعليم والمدارس المضيفة للحصول على الموافقات.\n- توزيع الطلاب المعلمين والمشرفين الأكاديميين على المدارس المختلفة.\n- عقد اللقاءات والندوات التوجيهية للطلاب لتعريفهم بأهداف البرنامج ولوائحه.\n- إعداد نماذج واستمارات التقييم للجانبين البنائي والختامي وتوزيعها على لجان الإشراف.\n- استقبال التقارير وحل المشكلات الإدارية والتربوية التي تواجه الطلاب أثناء فترة التدريب."
+    },
+    {
+      "السؤال": "2- ارسم مخطط يوضح مكونات التربية الميدانية",
+      "الإجابة": "يتم رسم مخطط شجري أو دائري يضم ثلاثة مكونات رئيسية مترابطة، وهي:\n1. المكون المعرفي: (ويشمل المعارف والمعلومات التربوية، ونظريات التعلم، والمادة العلمية التخصصية التي يطبقها المتدرب).\n2. المكون المهاري (الأدائي): (ويشمل المهارات التدريسية كالتخطيط للدروس، التنفيذ، إدارة الصف، التقويم، واستخدام التكنولوجيا والوسائل).\n3. المكون الوجداني: (ويشمل الاتجاهات الإيجابية نحو مهنة التدريس، الالتزام بأخلاقيات المهنة، تقبل النقد والتغذية الراجعة، التعاون مع الزملاء وإدارة المدرسة)."
+    },
+    {
+      "السؤال": "3- من المعايير الخاصة بمواصفات المعلم المتخرج من كلية التربية - أن يتمكن من التخطيط لتدريس المادة العلمية في مجال تخصصه - ماهية المؤشرات التي تؤكد هذا المعيار ؟",
+      "الإجابة": "المؤشرات الدالة على تمكن المعلم من مهارة التخطيط تشمل:\n- قدرته على صياغة أهداف تعليمية (سلوكية: معرفية، وجدانية، مهارية) واضحة وقابلة للقياس.\n- قدرته على تحليل محتوى الدرس وتحديد المفاهيم الأساسية والفرعية بدقة.\n- اختياره لاستراتيجيات وطرق تدريس تتناسب مع طبيعة المحتوى ومع الفروق الفردية للطلاب.\n- تحديده الدقيق للوسائل التعليمية والتكنولوجية المناسبة والأنشطة المصاحبة للدرس.\n- تصميمه لأساليب وأدوات تقويم (مبدئي، بنائي، ختامي) تتسق مع الأهداف المحددة مسبقاً للتأكد من تحققها.\n- التوزيع الزمني الجيد لعناصر الدرس (تمهيد، عرض، غلق، تقويم) داخل خطة التحضير (دفتر الإعداد)."
+    }
+  ]
+};
+
+/* ═══════════════════════════════════════════════════════
+   STATE
+   ═══════════════════════════════════════════════════════ */
+const state = {
+  tfAnswers: {},      // index -> chosen option index (0=صواب, 1=خطأ)
+  mcqAnswers: {},     // index -> chosen option index
+  solutionsVisible: false,
+  timerInterval: null,
+  timerSeconds: 0,
+  timerTotal: 0,
+  examStarted: false
+};
+
+/* ═══════════════════════════════════════════════════════
+   PARSE T/F DATA
+   Format: "N- text (صواب)" or "N- text (خطأ - reason)"
+   ═══════════════════════════════════════════════════════ */
+function parseTF(raw) {
+  const isCorrect = /\(صواب/.test(raw);
+  // Strip the number prefix
+  const text = raw.replace(/^\d+[-–]\s*/, '').replace(/\s*\((صواب|خطأ)[^)]*\).*$/, '').trim();
+  // Extract explanation in parentheses
+  const match = raw.match(/\(([^)]+)\)$/);
+  let explanation = match ? match[1] : (isCorrect ? 'العبارة صحيحة.' : 'العبارة خاطئة.');
+  return { text, isCorrect, explanation };
+}
+
+/* ═══════════════════════════════════════════════════════
+   PARSE MCQ DATA
+   Correct option is the one containing "الإجابة الصحيحة"
+   ═══════════════════════════════════════════════════════ */
+function parseMCQ(q) {
+  const question = q['السؤال'].replace(/^\d+[-–]\s*/, '').trim();
+  const rawOpts = q['الاختيارات'];
+  let correctIndex = 0;
+  const options = rawOpts.map((opt, i) => {
+    if (opt.includes('الإجابة الصحيحة')) correctIndex = i;
+    
+    const parens = [...opt.matchAll(/\(([^)]+)\)/g)];
+    let label = opt;
+    let expl = "لا يوجد شرح إضافي.";
+    
+    if (parens.length > 1) {
+      const last = parens[parens.length - 1];
+      expl = last[1];
+      label = opt.replace(last[0], '').replace(/\.?\s*$/, '').trim();
+    } else if (parens.length === 1) {
+      if (parens[0][1].length > 2) {
+        expl = parens[0][1];
+        label = opt.replace(parens[0][0], '').replace(/\.?\s*$/, '').trim();
+      }
+    }
+    
+    return { label, expl };
+  });
+  return { question, options, correctIndex };
+}
+
+/* ═══════════════════════════════════════════════════════
+   RENDER T/F
+   ═══════════════════════════════════════════════════════ */
+function renderTF() {
+  const container = document.getElementById('tf-container');
+  const items = examData['أسئلة_الصواب_والخطأ'];
+  document.getElementById('tf-count').textContent = items.length + ' سؤال';
+
+  const frag = document.createDocumentFragment();
+  items.forEach((raw, i) => {
+    const { text, isCorrect, explanation } = parseTF(raw);
+    const card = document.createElement('div');
+    card.className = 'site-q-card';
+    card.dataset.tfIndex = i;
+
+    card.innerHTML = `
+      <div class="site-q-num">سؤال ${i + 1}</div>
+      <div class="site-q-text">${text}</div>
+      <div class="site-options">
+        <div class="site-opt" data-tf="${i}" data-choice="0" onclick="handleTF(${i}, 0, ${isCorrect})">
+          <span class="site-opt-bullet">ص</span>
+          <span>صواب</span>
+        </div>
+        <div class="site-opt" data-tf="${i}" data-choice="1" onclick="handleTF(${i}, 1, ${!isCorrect})">
+          <span class="site-opt-bullet">خ</span>
+          <span>خطأ</span>
+        </div>
+      </div>
+      <div class="site-explanation" id="tf-expl-${i}">
+        <div class="site-expl-item expl-correct">💡 ${explanation}</div>
+      </div>
+    `;
+    frag.appendChild(card);
+  });
+  container.appendChild(frag);
+}
+
+/* ═══════════════════════════════════════════════════════
+   HANDLE T/F ANSWER
+   ═══════════════════════════════════════════════════════ */
+function handleTF(index, choice, isThisChoiceCorrect) {
+  if (state.solutionsVisible) return;
+  if (state.tfAnswers[index] !== undefined) return; // already answered
+
+  state.tfAnswers[index] = choice;
+  const card = document.querySelector(`[data-tf-index="${index}"]`);
+  card.classList.add('answered');
+
+  const opts = card.querySelectorAll('.site-opt');
+  opts.forEach(o => o.classList.add('disabled'));
+
+  // Mark chosen
+  opts[choice].classList.add(isThisChoiceCorrect ? 'correct' : 'wrong');
+
+  // If wrong, show the correct one
+  if (!isThisChoiceCorrect) {
+    const items = examData['أسئلة_الصواب_والخطأ'];
+    const { isCorrect } = parseTF(items[index]);
+    const correctChoice = isCorrect ? 0 : 1;
+    opts[correctChoice].classList.add('show-correct');
+  }
+
+  // Show explanation
+  document.getElementById(`tf-expl-${index}`).classList.add('visible');
+}
+
+/* ═══════════════════════════════════════════════════════
+   RENDER MCQ
+   ═══════════════════════════════════════════════════════ */
+function renderMCQ() {
+  const container = document.getElementById('mcq-container');
+  const items = examData['أسئلة_الاختيار_من_متعدد'];
+  document.getElementById('mcq-count').textContent = items.length + ' سؤال';
+
+  const labels = ['أ', 'ب', 'ج', 'د', 'هـ', 'و'];
+  const frag = document.createDocumentFragment();
+
+  items.forEach((q, i) => {
+    const { question, options, correctIndex } = parseMCQ(q);
+    const card = document.createElement('div');
+    card.className = 'site-q-card';
+    card.dataset.mcqIndex = i;
+
+    let optsHTML = options.map((opt, j) => `
+      <div class="site-opt" data-mcq="${i}" data-choice="${j}"
+           onclick="handleMCQ(${i}, ${j}, ${j === correctIndex})">
+        <span class="site-opt-bullet">${labels[j] || j + 1}</span>
+        <span>${opt.label}</span>
+      </div>
+    `).join('');
+
+    let explHTML = options.map((opt, j) => `
+      <div class="site-expl-item ${j === correctIndex ? 'expl-correct' : 'expl-wrong'}" id="mcq-expl-${i}-${j}" style="display:none">
+        ${j === correctIndex ? '✅' : '❌'} ${opt.expl}
+      </div>
+    `).join('');
+
+    card.innerHTML = `
+      <div class="site-q-num">سؤال ${i + 1}</div>
+      <div class="site-q-text">${question}</div>
+      <div class="site-options">${optsHTML}</div>
+      <div class="site-explanation" id="mcq-expl-wrap-${i}">${explHTML}</div>
+    `;
+    frag.appendChild(card);
+  });
+  container.appendChild(frag);
+}
+
+/* ═══════════════════════════════════════════════════════
+   HANDLE MCQ ANSWER
+   ═══════════════════════════════════════════════════════ */
+function handleMCQ(index, choice, isCorrect) {
+  if (state.solutionsVisible) return;
+  if (state.mcqAnswers[index] !== undefined) return;
+
+  state.mcqAnswers[index] = choice;
+  const card = document.querySelector(`[data-mcq-index="${index}"]`);
+  card.classList.add('answered');
+
+  const opts = card.querySelectorAll('.site-opt');
+  opts.forEach(o => o.classList.add('disabled'));
+
+  opts[choice].classList.add(isCorrect ? 'correct' : 'wrong');
+
+  const { correctIndex } = parseMCQ(examData['أسئلة_الاختيار_من_متعدد'][index]);
+  if (!isCorrect) opts[correctIndex].classList.add('show-correct');
+
+  // Show explanations
+  const wrap = document.getElementById(`mcq-expl-wrap-${index}`);
+  wrap.classList.add('visible');
+  // Show chosen expl + correct expl
+  document.getElementById(`mcq-expl-${index}-${choice}`).style.display = 'block';
+  if (!isCorrect) {
+    document.getElementById(`mcq-expl-${index}-${correctIndex}`).style.display = 'block';
+  }
+}
+
+/* ═══════════════════════════════════════════════════════
+   RENDER ESSAY
+   ═══════════════════════════════════════════════════════ */
+function renderEssay() {
+  const container = document.getElementById('essay-container');
+  const items = examData['الأسئلة_المقالية'];
+  document.getElementById('essay-count').textContent = items.length + ' سؤال';
+
+  const frag = document.createDocumentFragment();
+  items.forEach((q, i) => {
+    const card = document.createElement('div');
+    card.className = 'site-essay-card';
+    card.innerHTML = `
+      <div class="site-essay-q">
+        <span class="site-essay-num">س ${i + 1}</span>
+        <span>${q['السؤال'].replace(/^\d+[-–]\s*/, '')}</span>
+      </div>
+      <button class="site-essay-toggle" onclick="toggleEssay(this)">
+        <span>عرض الإجابة النموذجية</span>
+        <span class="arrow">▼</span>
+      </button>
+      <div class="site-essay-answer">${q['الإجابة']}</div>
+    `;
+    frag.appendChild(card);
+  });
+  container.appendChild(frag);
+}
+
+function toggleEssay(btn) {
+  btn.classList.toggle('open');
+  const answer = btn.nextElementSibling;
+  answer.classList.toggle('open');
+  btn.querySelector('span:first-child').textContent =
+    answer.classList.contains('open') ? 'إخفاء الإجابة' : 'عرض الإجابة النموذجية';
+}
+
+/* ═══════════════════════════════════════════════════════
+   TOGGLE SOLUTIONS
+   ═══════════════════════════════════════════════════════ */
+function toggleSolutions() {
+  state.solutionsVisible = !state.solutionsVisible;
+  const btn = document.getElementById('btn-solutions');
+
+  if (state.solutionsVisible) {
+    btn.textContent = '🙈 إخفاء الحلول';
+    btn.style.background = 'rgba(168,85,247,.15)';
+    btn.style.borderColor = 'rgba(168,85,247,.3)';
+    btn.style.color = 'var(--fl-accent-a)';
+    applyAllSolutions();
+  } else {
+    btn.textContent = '👁 إظهار الحلول';
+    btn.style.cssText = '';
+    clearAllSolutions();
+  }
+}
+
+function applyAllSolutions() {
+  // T/F
+  const tfItems = examData['أسئلة_الصواب_والخطأ'];
+  tfItems.forEach((raw, i) => {
+    if (state.tfAnswers[i] !== undefined) return;
+    const { isCorrect, explanation } = parseTF(raw);
+    const correctChoice = isCorrect ? 0 : 1;
+    const card = document.querySelector(`[data-tf-index="${i}"]`);
+    const opts = card.querySelectorAll('.site-opt');
+    opts.forEach(o => o.classList.add('disabled'));
+    opts[correctChoice].classList.add('correct');
+    document.getElementById(`tf-expl-${i}`).classList.add('visible');
+  });
+
+  // MCQ
+  const mcqItems = examData['أسئلة_الاختيار_من_متعدد'];
+  mcqItems.forEach((q, i) => {
+    if (state.mcqAnswers[i] !== undefined) return;
+    const { correctIndex } = parseMCQ(q);
+    const card = document.querySelector(`[data-mcq-index="${i}"]`);
+    const opts = card.querySelectorAll('.site-opt');
+    opts.forEach(o => o.classList.add('disabled'));
+    opts[correctIndex].classList.add('correct');
+    const wrap = document.getElementById(`mcq-expl-wrap-${i}`);
+    wrap.classList.add('visible');
+    document.getElementById(`mcq-expl-${i}-${correctIndex}`).style.display = 'block';
+  });
+}
+
+function clearAllSolutions() {
+  // T/F
+  const tfItems = examData['أسئلة_الصواب_والخطأ'];
+  tfItems.forEach((raw, i) => {
+    if (state.tfAnswers[i] !== undefined) return;
+    const card = document.querySelector(`[data-tf-index="${i}"]`);
+    const opts = card.querySelectorAll('.site-opt');
+    opts.forEach(o => {
+      o.classList.remove('disabled', 'correct', 'wrong', 'show-correct');
+    });
+    document.getElementById(`tf-expl-${i}`).classList.remove('visible');
+  });
+
+  // MCQ
+  const mcqItems = examData['أسئلة_الاختيار_من_متعدد'];
+  mcqItems.forEach((q, i) => {
+    if (state.mcqAnswers[i] !== undefined) return;
+    const card = document.querySelector(`[data-mcq-index="${i}"]`);
+    const opts = card.querySelectorAll('.site-opt');
+    opts.forEach(o => {
+      o.classList.remove('disabled', 'correct', 'wrong', 'show-correct');
+    });
+    const wrap = document.getElementById(`mcq-expl-wrap-${i}`);
+    wrap.classList.remove('visible');
+    wrap.querySelectorAll('.site-expl-item').forEach(el => el.style.display = 'none');
+  });
+}
+
+/* ═══════════════════════════════════════════════════════
+   SCORE CALCULATION
+   ═══════════════════════════════════════════════════════ */
+function showScore() {
+  const panel = document.getElementById('app-score');
+  panel.classList.toggle('visible');
+  if (!panel.classList.contains('visible')) return;
+
+  let correct = 0, wrong = 0;
+
+  // T/F scoring
+  const tfItems = examData['أسئلة_الصواب_والخطأ'];
+  tfItems.forEach((raw, i) => {
+    if (state.tfAnswers[i] === undefined) return;
+    const { isCorrect } = parseTF(raw);
+    const correctChoice = isCorrect ? 0 : 1;
+    state.tfAnswers[i] === correctChoice ? correct++ : wrong++;
+  });
+
+  // MCQ scoring
+  const mcqItems = examData['أسئلة_الاختيار_من_متعدد'];
+  mcqItems.forEach((q, i) => {
+    if (state.mcqAnswers[i] === undefined) return;
+    const { correctIndex } = parseMCQ(q);
+    state.mcqAnswers[i] === correctIndex ? correct++ : wrong++;
+  });
+
+  const total = correct + wrong;
+  const pct = total > 0 ? Math.round((correct / total) * 100) : 0;
+
+  document.getElementById('score-correct').textContent = correct;
+  document.getElementById('score-wrong').textContent = wrong;
+  document.getElementById('score-pct').textContent = pct + '%';
+  setTimeout(() => {
+    document.getElementById('score-bar').style.width = pct + '%';
+  }, 50);
+}
+
+/* ═══════════════════════════════════════════════════════
+   TIMER
+   ═══════════════════════════════════════════════════════ */
+function startExam() {
+  if (state.timerInterval) clearInterval(state.timerInterval);
+  const mins = parseInt(document.getElementById('timer-input').value, 10) || 20;
+  state.timerTotal = mins * 60;
+  state.timerSeconds = state.timerTotal;
+  state.examStarted = true;
+
+  document.getElementById('app-timer-bar').classList.add('active');
+  updateTimerDisplay();
+
+  state.timerInterval = setInterval(() => {
+    state.timerSeconds--;
+    updateTimerDisplay();
+    if (state.timerSeconds <= 0) {
+      clearInterval(state.timerInterval);
+      showScore();
+      document.getElementById('app-score').classList.add('visible');
+    }
+  }, 1000);
+}
+
+function updateTimerDisplay() {
+  const m = Math.floor(state.timerSeconds / 60);
+  const s = state.timerSeconds % 60;
+  const display = `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+  const pct = (state.timerSeconds / state.timerTotal) * 100;
+  const warning = state.timerSeconds < 60;
+
+  const disp = document.getElementById('timer-display');
+  const fill = document.getElementById('timer-fill');
+  disp.textContent = display;
+  disp.className = 'site-timer-display' + (warning ? ' warning' : '');
+  fill.style.width = pct + '%';
+  fill.className = 'site-timer-fill' + (warning ? ' warning' : '');
+}
+
+/* ═══════════════════════════════════════════════════════
+   RESET
+   ═══════════════════════════════════════════════════════ */
+function resetAll() {
+  if (state.timerInterval) clearInterval(state.timerInterval);
+  state.tfAnswers = {};
+  state.mcqAnswers = {};
+  state.solutionsVisible = false;
+  state.examStarted = false;
+
+  document.getElementById('app-timer-bar').classList.remove('active');
+  document.getElementById('app-score').classList.remove('visible');
+  document.getElementById('score-bar').style.width = '0%';
+
+  // Reset btn
+  const btn = document.getElementById('btn-solutions');
+  btn.textContent = '👁 إظهار الحلول';
+  btn.style.cssText = '';
+
+  // Rebuild questions
+  document.getElementById('tf-container').innerHTML = '';
+  document.getElementById('mcq-container').innerHTML = '';
+  document.getElementById('essay-container').innerHTML = '';
+  renderTF();
+  renderMCQ();
+  renderEssay();
+}
+
+/* ═══════════════════════════════════════════════════════
+   INIT & THEME
+   ═══════════════════════════════════════════════════════ */
+function toggleTheme() {
+  document.body.classList.toggle('light-mode');
+  const isLight = document.body.classList.contains('light-mode');
+  localStorage.setItem('flasha-theme', isLight ? 'light' : 'dark');
+}
+
+function filterQuestions(type, btn) {
+  document.querySelectorAll('.site-filter-btn').forEach(b => b.classList.remove('active'));
+  if (btn) btn.classList.add('active');
+
+  const secTF = document.getElementById('sec-tf');
+  const secMCQ = document.getElementById('sec-mcq');
+  const secEssay = document.getElementById('sec-essay');
+
+  if (type === 'all') {
+    secTF.style.display = '';
+    secMCQ.style.display = '';
+    secEssay.style.display = '';
+  } else {
+    secTF.style.display = type === 'tf' ? '' : 'none';
+    secMCQ.style.display = type === 'mcq' ? '' : 'none';
+    secEssay.style.display = type === 'essay' ? '' : 'none';
+  }
+}
+
+if (localStorage.getItem('flasha-theme') === 'light') {
+  document.body.classList.add('light-mode');
+}
+
+renderTF();
+renderMCQ();
+renderEssay();
+</script>
+</body>
+</html>
